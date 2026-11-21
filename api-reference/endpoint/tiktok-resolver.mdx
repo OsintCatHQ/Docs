@@ -168,6 +168,54 @@ echo json_encode($result, JSON_PRETTY_PRINT), PHP_EOL;
   The video: `full_url`, `video_id`, `video_created`, `type`, `author_username`.
 </ResponseField>
 
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "sharer": {
+    "resolved_via": "sec_uid",
+    "username": "quietfalcon42",
+    "nickname": "Quiet Falcon",
+    "avatar": "https://static.example.com/3f9a1c.png",
+    "region": "NL",
+    "language": "nl",
+    "account_created": "2021-03-14 09:12:40 UTC",
+    "device": "android",
+    "share_time": "2026-10-02 18:44:05 UTC",
+    "shared_from": "app",
+    "timestamp": 1756729920,
+    "follower_count": 1820,
+    "following_count": 312,
+    "heart_count": 40215,
+    "video_count": 96,
+    "user_id": "6918273645102938475",
+    "bio": "Coffee and cameras",
+    "verified": false,
+    "private": false,
+    "social_links": []
+  },
+  "share_info": {
+    "share_data_found": true,
+    "shared_from": "app",
+    "share_time": "2026-10-02 18:44:05 UTC",
+    "device": "android",
+    "language": "nl",
+    "region": "NL",
+    "account_created": "2021-03-14 09:12:40 UTC",
+    "sec_uid": "MS4wLjABAAAAexample",
+    "uid": "6918273645102938475"
+  },
+  "video": {
+    "full_url": "https://www.tiktok.com/@amberorbit63/video/7408123456789012345",
+    "video_id": "7408123456789012345",
+    "video_created": "2025-09-01 12:32:00 UTC",
+    "type": "video",
+    "author_username": "amberorbit63"
+  }
+}
+```
+</ResponseExample>
+
 ## Errors
 
 | Status | Error | When |

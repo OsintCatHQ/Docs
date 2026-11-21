@@ -11,7 +11,7 @@ Test keys are for every plan, Free included, and every module answers in test mo
 
 In **Settings → API keys** (or, for a company, **Company settings → API keys**), choose **Test** as the key type. A test key starts with `oc_test_`; a live key starts with `oc_live_`. Older keys that start with `cat_` are live keys.
 
-You can have up to three active test keys (a company too). They do not count against the number of live keys your plan allows.
+You can have up to three active test keys on your account, and three more as a member of each company you belong to; a company can also have three of its own. Test keys do not count against the number of live keys your plan allows.
 
 A test key only runs lookups: account endpoints such as `/api/user` and `/api/modules` need a live key. For the same reason a test key has no access choice, and a company test key has no monthly spending limit, since nothing is charged.
 
@@ -22,7 +22,9 @@ Every test answer is marked twice:
 - the response header `X-OsintCat-Mode: test`
 - a top-level field `"livemode": false` in the JSON body
 
-Live answers carry neither.
+Live answers carry neither. A refusal that comes before the answer (a missing or unknown key, a missing scope, a frozen account, a switched-off module) is the live refusal and carries neither marker either.
+
+In a test answer, `_meta.plan` is always `test`.
 
 ```bash
 curl "https://www.osintcat.net/api/twitch?username=quietfalcon42" \
@@ -64,7 +66,7 @@ Put one of these words anywhere in the query to get that outcome. They are check
 | `slow` | the normal test answer after 5 seconds, to test your timeouts |
 | anything else | a deterministic test answer |
 
-An empty query gets the endpoint's live validation error, as it would with a live key.
+An empty query gets the endpoint's live validation error, as it would with a live key. After the magic words, every endpoint runs its own live input checks: an e-mail lookup needs a valid address and a `purpose`, a phone number has to be a number, a breach search refuses an unknown `type`, and so on, with the same status and error body as live.
 
 ## Two-step lookups
 
@@ -72,7 +74,7 @@ An empty query gets the endpoint's live validation error, as it would with a liv
 
 ## Limits
 
-Each test key can make 60 requests a minute and 5,000 a day, and all test keys of one account (or one company) together 120 a minute and 10,000 a day. Over that, a request gets `429` with a `Retry-After` header. Test requests never count against your live limits. A test key of a frozen account is refused like its live key.
+Each test key can make 60 requests a minute and 5,000 a day, and all test keys of one account (or one company) together 120 a minute and 10,000 a day. Over that, a request gets `429` with a `Retry-After` header. Test requests never count against your live limits: they have their own route limits, apart from live requests from the same address. A test key of a frozen account is refused like its live key.
 
 ## Endpoints without test mode yet
 

@@ -171,6 +171,29 @@ echo json_encode($result, JSON_PRETTY_PRINT), PHP_EOL;
   Your usage after this request.
 </ResponseField>
 
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "entity_id": "3412987654321098765",
+  "author": {
+    "username": "amberorbit63",
+    "avatar": "https://static.example.com/8c2d41.png"
+  },
+  "sharer": {
+    "id": "5839201746",
+    "username": "quietfalcon42",
+    "full_name": "Quiet Falcon",
+    "avatar": "https://static.example.com/1b7e90.png"
+  },
+  "_meta": {
+    "plan": "investigator",
+    "lookups_left": 742
+  }
+}
+```
+</ResponseExample>
+
 ## Errors
 
 | Status | Error | When |
