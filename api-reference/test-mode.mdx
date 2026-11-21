@@ -11,7 +11,9 @@ Test keys are for every plan, Free included, and every module answers in test mo
 
 In **Settings → API keys** (or, for a company, **Company settings → API keys**), choose **Test** as the key type. A test key starts with `oc_test_`; a live key starts with `oc_live_`. Older keys that start with `cat_` are live keys.
 
-You can have up to three active test keys. They do not count against the number of live keys your plan allows.
+You can have up to three active test keys (a company too). They do not count against the number of live keys your plan allows.
+
+A test key only runs lookups: account endpoints such as `/api/user` and `/api/modules` need a live key.
 
 ## How to tell a test answer
 
@@ -66,11 +68,11 @@ An empty query gets the endpoint's live validation error, as it would with a liv
 
 ## Two-step lookups
 
-`POST /api/breach/search` with a test key answers `202` with a task id in the live format. Polling `GET /api/breach/search/{id}` with that id answers `done` at once with invented records. A test key polling a task id it did not get from a test search gets `404 not_found`: a test key never reads a live job.
+`POST /api/breach/search` with a test key answers `202` with a task id in the live format. Polling `GET /api/breach/search/{id}` with that id answers `completed` at once with invented records (none for a `notfound` query). A test key polling a task id it did not get from a test search gets `404 not_found`: a test key never reads a live job.
 
 ## Limits
 
-Each test key can make 60 requests a minute and 5,000 a day. Over that, it gets `429` with a `Retry-After` header. A test key of a frozen account is refused like its live key.
+Each test key can make 60 requests a minute and 5,000 a day, and all test keys of one account (or one company) together 120 a minute and 10,000 a day. Over that, a request gets `429` with a `Retry-After` header. Test requests never count against your live limits. A test key of a frozen account is refused like its live key.
 
 ## Endpoints without test mode yet
 
