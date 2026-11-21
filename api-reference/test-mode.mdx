@@ -1,0 +1,83 @@
+---
+title: 'Test mode'
+description: 'Build and test an integration with invented data, in the live format, without spending anything'
+---
+
+A test key answers every lookup with invented data in exactly the live format: the same fields, the same types, the same status codes and the same error bodies. Nothing is looked up, nothing is charged, no daily lookup is used and nothing goes into your search history. The same query always gets the same answer, so you can write tests against it.
+
+Test keys are for every plan, Free included, and every module answers in test mode whatever your plan includes.
+
+## Making a test key
+
+In **Settings → API keys** (or, for a company, **Company settings → API keys**), choose **Test** as the key type. A test key starts with `oc_test_`; a live key starts with `oc_live_`. Older keys that start with `cat_` are live keys.
+
+You can have up to three active test keys. They do not count against the number of live keys your plan allows.
+
+## How to tell a test answer
+
+Every test answer is marked twice:
+
+- the response header `X-OsintCat-Mode: test`
+- a top-level field `"livemode": false` in the JSON body
+
+Live answers carry neither.
+
+```bash
+curl "https://www.osintcat.net/api/twitch?username=quietfalcon42" \
+  -H "X-API-KEY: oc_test_..."
+```
+
+```json
+{
+  "taken": true,
+  "ExtraData": {
+    "Username": "quietfalcon42",
+    "DisplayName": "Quietfalcon42",
+    "UserID": "482913057",
+    "Followers": 18342,
+    "BroadcasterType": "Affiliate",
+    "ProfileUrl": "https://twitch.tv/quietfalcon42"
+  },
+  "livemode": false
+}
+```
+
+(Shortened: a test answer has every field the live answer has.)
+
+## Invented data only
+
+A test answer never contains a real person's data. E-mail addresses and domains use `example.com`, `example.org` and `example.net`; IP addresses come from the ranges reserved for documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`); phone numbers use the `+1 555 01xx` range; names and usernames come from a fixed list of made-up values.
+
+## Magic queries
+
+Put one of these words anywhere in the query to get that outcome. They are checked in this order.
+
+| Query contains | Answer |
+| --- | --- |
+| `ratelimit` | `429` with the live rate-limit body and a `Retry-After` header |
+| `error` | `500` with the live error body, including a test `error_id` |
+| `invalid` | `400` with the endpoint's live validation error |
+| `insufficient` | `402` with the live "not enough balance" body |
+| `notfound` | the endpoint's live "nothing found" answer, for example `{"taken": false, "ExtraData": {}}` |
+| `slow` | the normal test answer after 5 seconds, to test your timeouts |
+| anything else | a deterministic test answer |
+
+An empty query gets the endpoint's live validation error, as it would with a live key.
+
+## Two-step lookups
+
+`POST /api/breach/search` with a test key answers `202` with a task id in the live format. Polling `GET /api/breach/search/{id}` with that id answers `done` at once with invented records. A test key polling a task id it did not get from a test search gets `404 not_found`: a test key never reads a live job.
+
+## Limits
+
+Each test key can make 60 requests a minute and 5,000 a day. Over that, it gets `429` with a `Retry-After` header. A test key of a frozen account is refused like its live key.
+
+## Endpoints without test mode yet
+
+These endpoints pass a provider's answer through as it comes and do not have a test answer yet. With a test key they answer `400` with `{"error": "not_available_in_test_mode", "livemode": false}`, and never run a real lookup.
+
+- `/api/roblox`, `/api/discord-to-roblox`
+- `/api/email-footprint`, `/api/footprint/create-task`, `/api/footprint/get-task`
+- `/api/gta/players`, `/api/gta/spotted`
+- `/api/vehicle/value`
+- `/api/machine_viewer/stats`, the machine and file details, the tree view and both downloads (`/api/machine_viewer/search` does answer in test mode)
