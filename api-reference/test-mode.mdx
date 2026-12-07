@@ -80,7 +80,8 @@ Each test key can make 60 requests a minute and 5,000 a day, and all test keys o
 
 These endpoints pass a provider's answer through as it comes and do not have a test answer yet. With a test key they answer `400` with `{"error": "not_available_in_test_mode", "livemode": false}`, and never run a real lookup.
 
-- `/api/roblox`, `/api/discord-to-roblox`
+- `/api/roblox`, `/api/discord-to-roblox`, `/api/roblox-osint`
+- `/api/aircraft-profile`
 - `/api/email-footprint`, `/api/footprint/create-task`, `/api/footprint/get-task`
 - `/api/gta/players`, `/api/gta/spotted`
 - `/api/vehicle/value`
