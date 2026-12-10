@@ -120,6 +120,15 @@ in about a minute for an email address. Tasks are kept for one hour.
 
 ---
 
+## In One Call
+
+`GET https://www.osintcat.net/api/email-footprint?query=<email>` takes the same API key, costs one lookup, and waits for the scan.
+
+- `200`: the finished scan, in the same form as `get-task`.
+- `202`: the scan needs longer than 45 seconds. The answer holds its `task_id` and no results yet. Poll `get-task` with it, as in step 2. Do not send the request again: that would start, and charge, another scan.
+
+---
+
 ## Example
 
 <CodeGroup>
