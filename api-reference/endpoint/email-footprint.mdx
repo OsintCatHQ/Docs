@@ -1,17 +1,13 @@
 ---
 title: 'Email Footprint'
 api: 'GET https://www.osintcat.net/api/footprint/create-task'
-description: 'Discover platform registrations for an email address across 100+ services'
+description: 'Discover platform registrations for an email address across 250+ sites'
 ---
-
-<Warning>
-  Footprint scans are currently unavailable; requests are refused with `403 ACCESS_DENIED`.
-</Warning>
 
 The Email Footprint API checks whether a specific email address is registered across social media, shopping, and professional platforms.
 It returns a summary of stats and a per-platform breakdown including secondary metadata like usernames or account status where available.
 
-The lookup backend is load-balanced, so footprint scans run as **asynchronous tasks**:
+A scan asks every site live, so it runs as an **asynchronous task**:
 
 1. **Create a task** with `GET /api/footprint/create-task` (this is where one lookup is charged). You receive a `task_id`.
 2. **Poll the task** with `GET /api/footprint/get-task?id=<task_id>` until `status` is no longer a running state. Polling is free.
@@ -41,7 +37,9 @@ GET https://www.osintcat.net/api/footprint/create-task
 </ParamField>
 
 <Warning>
-Creating a task consumes exactly **one lookup** from your daily quota. Polling `get-task` does not.
+Creating a task consumes exactly **one lookup** from your quota. Polling `get-task` does not. If a scan fails, the lookup is given back.
+
+You can have up to **3 unfinished scans** at a time. A further `create-task` is answered with `429 too_many_scans` and costs nothing.
 </Warning>
 
 **Response Body**
@@ -90,13 +88,13 @@ GET https://www.osintcat.net/api/footprint/get-task
 
 Poll roughly once per second until `status` is no longer one of the running states
 (`running`, `queued`, `pending`, `processing`, `started`). A scan typically completes
-within a few seconds and is capped at ~3 minutes.
+in about a minute for an email address. Tasks are kept for one hour.
 
 **Response Body**
 
 <ResponseField name="status" type="string">
   Current task status. While running it is one of `running`, `queued`, `pending`,
-  `processing`, `started`. Any other value (e.g., `done`, `finished`) means the scan is complete.
+  `processing`, `started`. `done` means the scan is complete, `error` that it failed.
 </ResponseField>
 
 <ResponseField name="stats" type="object">
@@ -110,7 +108,7 @@ within a few seconds and is capped at ~3 minutes.
 </ResponseField>
 
 <ResponseField name="results" type="array">
-  List of platform results (grows as the scan progresses).
+  The platforms where an account was found. Filled when the scan is `done`.
   <Expandable title="item properties">
     <ResponseField name="domain" type="string">Platform domain (e.g., `github.com`)</ResponseField>
     <ResponseField name="taken" type="boolean">True if the email is registered on this platform</ResponseField>
