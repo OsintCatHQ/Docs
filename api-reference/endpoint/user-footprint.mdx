@@ -39,7 +39,7 @@ GET https://www.osintcat.net/api/footprint/create-task
 <Warning>
 Creating a task consumes exactly **one lookup** from your quota. Polling `get-task` does not. If a scan fails, the lookup is given back.
 
-You can have up to **3 unfinished scans** at a time. A further `create-task` is answered with `429 too_many_scans` and costs nothing.
+You can have up to **3 unfinished scans** at a time. A further `create-task` is answered with `429 TOO_MANY_REQUESTS` and costs nothing.
 </Warning>
 
 **Response Body**
