@@ -37,10 +37,13 @@ Each key carries one or more scopes:
 | --- | --- |
 | `*` | Everything (the default for a new key) |
 | `osint:read` | All lookups and [Modules](/api-reference/endpoint/modules) |
+| `lookup:<id>` | One lookup with all its endpoints, for example `lookup:email-osint`. A key can carry several. |
 | `account:read` | [Account](/api-reference/endpoint/user) |
 | `billing:read` | Your balance: `GET /api/_/user/balance` answers `{"balance": 12.5}` (euros) |
 
 A request outside the key's scopes is refused with `403 insufficient_scope`.
+
+To limit a key to certain lookups, choose **Only the ones I choose** under Lookups when you create it. The key then runs those lookups and nothing else: not the other lookups, and not [Modules](/api-reference/endpoint/modules). Test keys can be limited the same way, so you can try it before you go live.
 
 ### Allowed IP addresses
 
@@ -96,7 +99,7 @@ Responses are JSON. A successful lookup answers `200` even when nothing was foun
 | 401 | `API key required` | No `X-API-KEY` header. |
 | 402 | `INSUFFICIENT_BALANCE` | The lookup would be charged and your balance does not cover it. |
 | 403 | `Unauthorized` / `Invalid API key` | The key does not exist, was revoked, or has expired. |
-| 403 | `insufficient_scope` | The key lacks the scope this endpoint needs. |
+| 403 | `insufficient_scope` | The key lacks the scope this endpoint needs, or is limited to other lookups. |
 | 403 | `UPGRADE_REQUIRED` | Your plan has no API access. |
 | 403 | `ACCESS_DENIED` | Your plan does not include this module, or it is currently unavailable. [Modules](/api-reference/endpoint/modules) shows which you can use. |
 | 403 | `IP_UNAUTHORIZED` | The request came from an address that is not on your allowed list. |
