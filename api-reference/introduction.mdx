@@ -23,7 +23,7 @@ curl "https://www.osintcat.net/api/user" -H "X-API-KEY: YOUR_API_KEY"
 
 Create keys in your account under **[Settings → Developer](https://www.osintcat.net/account/developer)**. A key is shown once, when you create it: store it then. Keys start with `oc_live_`; keys made before November 2026 start with `cat_` and keep working. Your account's CatID is not an API key.
 
-When you create a key you choose when it expires: in 7, 30 or 90 days, in a year, never, or on a date you pick. An expired key is refused like a revoked one (`403`); keys are not renewed, so create a new key and delete the old one. You can rename a key at any time.
+When you create a key you choose when it expires: in 7, 30 or 90 days, in a year, never, or on a date you pick, at most five years ahead. An expired key is refused like a revoked one (`403`); keys are not renewed, so create a new key and delete the old one. You can rename a key at any time.
 
 <Warning>
   Treat a key like a password. Keep it on your server, never in a website, app or public repository. If a key may have leaked, revoke it in Settings → Developer and create a new one.
@@ -47,7 +47,7 @@ To limit a key to certain lookups, choose **Only the ones I choose** under Looku
 
 ### Allowed IP addresses
 
-In Settings → Developer you can list the IP addresses your requests come from. With a list set, requests from any other address are refused with `403 IP_UNAUTHORIZED`. Leave the list empty to allow every address (for example for serverless platforms whose addresses change). A list holds up to 1 address on Researcher, 3 on Investigator and 10 on Max.
+In Settings → Developer you can list the IP addresses your requests come from. With a list set, requests from any other address are refused with `403 IP_UNAUTHORIZED`. Leave the list empty to allow every address (for example for serverless platforms whose addresses change). A list holds up to 1 address on pay as you go and on Researcher, 3 on Investigator and 10 on Max.
 
 ### Company and member keys
 
@@ -60,12 +60,13 @@ Every lookup answer says who pays in the `X-Billed-To` header: `personal` or `co
 
 ## Plans and daily allowance
 
-API access is part of these plans:
+API access is part of pay as you go and of these plans:
 
-| Plan | Lookups per day | API keys |
+| Plan | Lookups | API keys |
 | --- | --- | --- |
-| Researcher | 300 | 1 |
-| Investigator | 750 | 3 |
+| Pay as you go | 50 credits a month, then from your balance | 1 |
+| Researcher | 300 a day | 1 |
+| Investigator | 750 a day | 3 |
 | Max | Unlimited | 5 |
 
 Free and Starter plans have no API access (`403 UPGRADE_REQUIRED`). Prices are on the [pricing page](https://www.osintcat.net/pricing).
@@ -76,7 +77,7 @@ Free and Starter plans have no API access (`403 UPGRADE_REQUIRED`). Prices are o
 
 ### When the allowance is used up
 
-Most lookups continue at a per-lookup price charged to your account balance; the module's page in the dashboard shows the price. You are charged only when the lookup finds something, and never for a lookup that fails. Without enough balance the request is refused with `402 INSUFFICIENT_BALANCE`. Lookups that have no per-lookup price are refused with `429 LIMIT_REACHED` until the allowance resets.
+Most lookups continue at a per-lookup price charged to your account balance; the module's page in the dashboard shows the price. For most lookups the price applies even when nothing is found; a lookup that fails because of an error on our side is never charged. Without enough balance the request is refused with `402 INSUFFICIENT_BALANCE`. Lookups that have no per-lookup price are refused with `429 LIMIT_REACHED` until the allowance resets.
 
 Each endpoint's page says how it is counted under **Usage**.
 
@@ -125,6 +126,8 @@ Responses are JSON. A successful lookup answers `200` even when nothing was foun
   <Card title="Email OSINT" icon="envelope" href="/api-reference/endpoint/email-osint">Where an address is registered</Card>
   <Card title="Phone OSINT" icon="phone" href="/api-reference/endpoint/phone-osint">Carrier, line type, risk</Card>
   <Card title="Machine Viewer" icon="computer" href="/api-reference/endpoint/machine-viewer">Infected machine records</Card>
+  <Card title="Subdomains" icon="sitemap" href="/api-reference/endpoint/subdomains">Every known host of a domain</Card>
+  <Card title="Vehicle Report" icon="car" href="/api-reference/endpoint/vehicle-report">A vehicle by VIN or plate</Card>
   <Card title="IP Lookup" icon="network-wired" href="/api-reference/endpoint/ip">Services and location of an IP</Card>
 </CardGroup>
 
