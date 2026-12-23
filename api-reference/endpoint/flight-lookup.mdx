@@ -114,6 +114,10 @@ func main() {
   </Expandable>
 </ResponseField>
 
+<ResponseField name="note" type="string">
+  What the record is: the usual route, not a live position. Only when something was found.
+</ResponseField>
+
 <ResponseField name="blocks" type="object[]">
   The same record as labelled rows, for showing it to a person. Use `data` in code: its names do not change.
 </ResponseField>
@@ -133,6 +137,7 @@ func main() {
     "destination": "John F Kennedy International Airport",
     "destination_code": "JFK"
   },
+  "note": "This is the usual route, not a live position.",
   "blocks": [
     {
       "type": "kv",
@@ -160,6 +165,10 @@ func main() {
         {
           "label": "Arrival airport code",
           "value": "JFK"
+        },
+        {
+          "label": "Note",
+          "value": "This is the usual route, not a live position."
         }
       ]
     }
