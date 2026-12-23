@@ -101,7 +101,8 @@
           {
             "group": "Aviation",
             "pages": [
-              "api-reference/endpoint/aircraft-profile"
+              "api-reference/endpoint/aircraft-profile",
+              "api-reference/endpoint/flight-lookup"
             ]
           },
           {

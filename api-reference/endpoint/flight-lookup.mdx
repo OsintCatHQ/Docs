@@ -1,0 +1,201 @@
+---
+title: 'Flight Lookup'
+api: 'GET https://www.osintcat.net/api/flight-lookup'
+description: 'The airline and the usual route behind a flight callsign'
+---
+
+Find the airline and the usual route behind a flight callsign. It is the usual route, not a live position.
+
+## Parameters
+
+<ParamField query="query" type="string" required>
+  The callsign: the three letters of the airline and a number, for example `DLH400` (not the ticket number `LH400`). Upper or lower case; spaces are ignored.
+</ParamField>
+
+## Headers
+
+<ParamField header="X-API-KEY" type="string" required>
+  Your API key.
+</ParamField>
+
+## Usage
+
+Counts as one lookup against your plan's daily allowance (Max: unlimited). When the allowance is used up, the lookup can continue at a per-lookup price charged to your balance (the module's page in the dashboard shows the price). A lookup that finds nothing, is refused or fails costs nothing.
+
+## Example request
+
+<RequestExample>
+```bash cURL
+curl "https://www.osintcat.net/api/flight-lookup?query=DLH400" \
+     -H "X-API-KEY: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+url = "https://www.osintcat.net/api/flight-lookup"
+params = {"query": "DLH400"}
+headers = {"X-API-KEY": "YOUR_API_KEY"}
+
+response = requests.get(url, params=params, headers=headers, timeout=60)
+print(response.status_code, response.json())
+```
+
+```javascript JS & TS
+const response = await fetch("https://www.osintcat.net/api/flight-lookup?query=DLH400", {
+  headers: { "X-API-KEY": "YOUR_API_KEY" },
+});
+console.log(response.status, await response.json());
+```
+
+```php PHP
+<?php
+$curl = curl_init("https://www.osintcat.net/api/flight-lookup?query=DLH400");
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ["X-API-KEY: YOUR_API_KEY"],
+]);
+$response = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+curl_close($curl);
+echo $status . " " . $response;
+```
+
+```go Go
+package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    req, _ := http.NewRequest("GET", "https://www.osintcat.net/api/flight-lookup?query=DLH400", nil)
+    req.Header.Set("X-API-KEY", "YOUR_API_KEY")
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+</RequestExample>
+
+## Response
+
+<ResponseField name="found" type="boolean">
+  Whether there is a record. `false` with an empty `data` when there is none.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The record. A field without a value is left out.
+  <Expandable title="fields">
+    <ResponseField name="callsign" type="string">
+      The callsign.
+    </ResponseField>
+    <ResponseField name="airline" type="string">
+      The airline.
+    </ResponseField>
+    <ResponseField name="origin" type="string">
+      The airport the flight usually leaves from.
+    </ResponseField>
+    <ResponseField name="origin_code" type="string">
+      Its IATA code.
+    </ResponseField>
+    <ResponseField name="destination" type="string">
+      The airport it usually flies to.
+    </ResponseField>
+    <ResponseField name="destination_code" type="string">
+      Its IATA code.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="blocks" type="object[]">
+  The same record as labelled rows, for showing it to a person. Use `data` in code: its names do not change.
+</ResponseField>
+
+<ResponseExample>
+```json 200 Found
+{
+  "api": "OsintCat",
+  "endpoint": "flight-lookup",
+  "query": "DLH400",
+  "found": true,
+  "data": {
+    "callsign": "DLH400",
+    "airline": "Lufthansa",
+    "origin": "Frankfurt am Main Airport",
+    "origin_code": "FRA",
+    "destination": "John F Kennedy International Airport",
+    "destination_code": "JFK"
+  },
+  "blocks": [
+    {
+      "type": "kv",
+      "rows": [
+        {
+          "label": "Callsign",
+          "value": "DLH400"
+        },
+        {
+          "label": "Airline",
+          "value": "Lufthansa"
+        },
+        {
+          "label": "From",
+          "value": "Frankfurt am Main Airport"
+        },
+        {
+          "label": "Departure airport code",
+          "value": "FRA"
+        },
+        {
+          "label": "To",
+          "value": "John F Kennedy International Airport"
+        },
+        {
+          "label": "Arrival airport code",
+          "value": "JFK"
+        }
+      ]
+    }
+  ],
+  "blocks_schema": "rk1",
+  "_meta": {
+    "plan": "researcher",
+    "lookups_left": 299,
+    "billed_to": "personal"
+  }
+}
+```
+
+```json 200 Nothing found
+{
+  "api": "OsintCat",
+  "endpoint": "flight-lookup",
+  "query": "DLH400",
+  "found": false,
+  "data": {},
+  "blocks": [],
+  "blocks_schema": "rk1",
+  "_meta": {
+    "plan": "researcher",
+    "lookups_left": 299,
+    "billed_to": "personal"
+  }
+}
+```
+</ResponseExample>
+
+## Errors
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `INVALID_INPUT` | The query is missing or is not a callsign. |
+| 503 | `UNAVAILABLE` | The lookup could not be done right now. Try again in a moment. |
+
+See [Errors](/api-reference/introduction#errors) for the responses every endpoint can return.
