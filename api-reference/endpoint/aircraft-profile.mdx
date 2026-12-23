@@ -1,0 +1,207 @@
+---
+title: 'Aircraft Profile'
+api: 'GET https://www.osintcat.net/api/aircraft-profile'
+description: 'Type, manufacturer and owner or operator of an aircraft by its tail number'
+---
+
+Look up an aircraft by its tail number (the registration painted on it). US registrations, which start with N, have the best coverage.
+
+## Parameters
+
+<ParamField query="query" type="string" required>
+  The tail number, for example `N26902`. Upper or lower case; spaces are ignored.
+</ParamField>
+
+## Headers
+
+<ParamField header="X-API-KEY" type="string" required>
+  Your API key.
+</ParamField>
+
+## Usage
+
+Counts as one lookup against your plan's daily allowance (Max: unlimited). When the allowance is used up, the lookup can continue at a per-lookup price charged to your balance (the module's page in the dashboard shows the price). A lookup that finds nothing, is refused or fails costs nothing.
+
+## Example request
+
+<RequestExample>
+```bash cURL
+curl "https://www.osintcat.net/api/aircraft-profile?query=N26902" \
+     -H "X-API-KEY: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+url = "https://www.osintcat.net/api/aircraft-profile"
+params = {"query": "N26902"}
+headers = {"X-API-KEY": "YOUR_API_KEY"}
+
+response = requests.get(url, params=params, headers=headers, timeout=60)
+print(response.status_code, response.json())
+```
+
+```javascript JS & TS
+const response = await fetch("https://www.osintcat.net/api/aircraft-profile?query=N26902", {
+  headers: { "X-API-KEY": "YOUR_API_KEY" },
+});
+console.log(response.status, await response.json());
+```
+
+```php PHP
+<?php
+$curl = curl_init("https://www.osintcat.net/api/aircraft-profile?query=N26902");
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ["X-API-KEY: YOUR_API_KEY"],
+]);
+$response = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+curl_close($curl);
+echo $status . " " . $response;
+```
+
+```go Go
+package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    req, _ := http.NewRequest("GET", "https://www.osintcat.net/api/aircraft-profile?query=N26902", nil)
+    req.Header.Set("X-API-KEY", "YOUR_API_KEY")
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+</RequestExample>
+
+## Response
+
+<ResponseField name="found" type="boolean">
+  Whether there is a record. `false` with an empty `data` when there is none.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The record. A field without a value is left out.
+  <Expandable title="fields">
+    <ResponseField name="registration" type="string">
+      The tail number.
+    </ResponseField>
+    <ResponseField name="type" type="string">
+      The model.
+    </ResponseField>
+    <ResponseField name="type_code" type="string">
+      The short code of the type, as used in flight plans.
+    </ResponseField>
+    <ResponseField name="manufacturer" type="string">
+      Who built it.
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      More about the aircraft.
+    </ResponseField>
+    <ResponseField name="owner" type="string">
+      Its owner or operator.
+    </ResponseField>
+    <ResponseField name="country" type="string">
+      The country it is registered in.
+    </ResponseField>
+    <ResponseField name="valid_until" type="string">
+      When the registration ends.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="blocks" type="object[]">
+  The same record as labelled rows, for showing it to a person. Use `data` in code: its names do not change.
+</ResponseField>
+
+<ResponseExample>
+```json 200 Found
+{
+  "api": "OsintCat",
+  "endpoint": "aircraft-profile",
+  "query": "N26902",
+  "found": true,
+  "data": {
+    "registration": "N26902",
+    "type": "787 8",
+    "type_code": "B788",
+    "manufacturer": "Boeing",
+    "owner": "United Airlines",
+    "country": "United States"
+  },
+  "blocks": [
+    {
+      "type": "kv",
+      "rows": [
+        {
+          "label": "Registration",
+          "value": "N26902"
+        },
+        {
+          "label": "Type",
+          "value": "787 8"
+        },
+        {
+          "label": "Type code",
+          "value": "B788"
+        },
+        {
+          "label": "Manufacturer",
+          "value": "Boeing"
+        },
+        {
+          "label": "Owner or operator",
+          "value": "United Airlines"
+        },
+        {
+          "label": "Country of registration",
+          "value": "United States"
+        }
+      ]
+    }
+  ],
+  "blocks_schema": "rk1",
+  "_meta": {
+    "plan": "researcher",
+    "lookups_left": 299,
+    "billed_to": "personal"
+  }
+}
+```
+
+```json 200 Nothing found
+{
+  "api": "OsintCat",
+  "endpoint": "aircraft-profile",
+  "query": "N26902",
+  "found": false,
+  "data": {},
+  "blocks": [],
+  "blocks_schema": "rk1",
+  "_meta": {
+    "plan": "researcher",
+    "lookups_left": 299,
+    "billed_to": "personal"
+  }
+}
+```
+</ResponseExample>
+
+## Errors
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `INVALID_INPUT` | The query is missing or is not a tail number. |
+| 503 | `UNAVAILABLE` | The lookup could not be done right now. Try again in a moment. |
+
+See [Errors](/api-reference/introduction#errors) for the responses every endpoint can return.

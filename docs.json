@@ -99,6 +99,12 @@
             ]
           },
           {
+            "group": "Aviation",
+            "pages": [
+              "api-reference/endpoint/aircraft-profile"
+            ]
+          },
+          {
             "group": "Currently Unavailable",
             "pages": [
               "api-reference/endpoint/email-footprint",
