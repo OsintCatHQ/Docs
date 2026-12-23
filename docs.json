@@ -61,7 +61,15 @@
               "api-reference/endpoint/email-osint",
               "api-reference/endpoint/phone-osint",
               "api-reference/endpoint/ip",
-              "api-reference/endpoint/dns-resolver"
+              "api-reference/endpoint/dns-resolver",
+              "api-reference/endpoint/subdomains"
+            ]
+          },
+          {
+            "group": "Footprints",
+            "pages": [
+              "api-reference/endpoint/email-footprint",
+              "api-reference/endpoint/user-footprint"
             ]
           },
           {
@@ -82,7 +90,8 @@
               "api-reference/endpoint/twitch",
               "api-reference/endpoint/chess",
               "api-reference/endpoint/gta-players",
-              "api-reference/endpoint/gta-spotted"
+              "api-reference/endpoint/gta-spotted",
+              "api-reference/endpoint/roblox-profile"
             ]
           },
           {
@@ -93,16 +102,17 @@
             ]
           },
           {
-            "group": "Vehicles & Public Records",
+            "group": "Vehicles & Aircraft",
             "pages": [
-              "api-reference/endpoint/vin"
+              "api-reference/endpoint/vin",
+              "api-reference/endpoint/vehicle-report",
+              "api-reference/endpoint/vehicle-value",
+              "api-reference/endpoint/aircraft-profile"
             ]
           },
           {
             "group": "Currently Unavailable",
             "pages": [
-              "api-reference/endpoint/email-footprint",
-              "api-reference/endpoint/user-footprint",
               "api-reference/endpoint/roblox",
               "api-reference/endpoint/discord-to-roblox"
             ]
@@ -140,8 +150,8 @@
   "footer": {
     "socials": {
       "x": "https://x.com/OsintCat",
-      "discord": "https://discord.gg/databreach",
-      "telegram": "https://t.me/osintcatru",
+      "discord": "https://discord.osintcat.net/",
+      "telegram": "https://t.me/osintcatnet",
       "website": "https://www.osintcat.net/"
     }
   },

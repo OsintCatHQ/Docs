@@ -13,12 +13,12 @@ A scan asks every site live, so it runs as an **asynchronous task**:
 2. **Poll the task** with `GET /api/footprint/get-task?id=<task_id>` until `status` is no longer a running state. Polling is free.
 
 <Note>
-Username and email footprints share the same task endpoints — only the `type` parameter differs (`username` vs `email`).
+Username and email footprints share the same task endpoints; only the `type` parameter differs (`username` vs `email`).
 </Note>
 
 ---
 
-## Step 1 — Create Task
+## Step 1: create a task
 
 ```bash
 GET https://www.osintcat.net/api/footprint/create-task
@@ -72,7 +72,7 @@ You can have up to **3 unfinished scans** at a time. A further `create-task` is 
 
 ---
 
-## Step 2 — Poll Task
+## Step 2: poll the task
 
 ```bash
 GET https://www.osintcat.net/api/footprint/get-task

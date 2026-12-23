@@ -3,9 +3,9 @@ title: 'Test mode'
 description: 'Build and test an integration with invented data, in the live format, without spending anything'
 ---
 
-A test key answers every lookup with invented data in exactly the live format: the same fields, the same types, the same status codes and the same error bodies. Nothing is looked up, nothing is charged, no daily lookup is used and nothing goes into your search history. The same query always gets the same answer, so you can write tests against it.
+A test key answers a lookup with invented data in exactly the live format: the same fields, the same types, the same status codes and the same error bodies. Nothing is looked up, nothing is charged, no daily lookup is used and nothing goes into your search history. The same query always gets the same answer, so you can write tests against it.
 
-Test keys are for every plan, Free included, and every module answers in test mode whatever your plan includes.
+Test keys are for every plan, Free included, and a module answers in test mode whatever your plan includes. The few endpoints [without test mode yet](#endpoints-without-test-mode-yet) are listed below.
 
 ## Making a test key
 
@@ -78,7 +78,7 @@ Each test key can make 60 requests a minute and 5,000 a day, and all test keys o
 
 ## Endpoints without test mode yet
 
-These endpoints pass a provider's answer through as it comes and do not have a test answer yet. With a test key they answer `400` with `{"error": "not_available_in_test_mode", "livemode": false}`, and never run a real lookup.
+These endpoints do not have a test answer yet. With a test key they answer `400` with `{"error": "not_available_in_test_mode", "livemode": false}`, and never run a real lookup.
 
 - `/api/roblox`, `/api/discord-to-roblox`, `/api/roblox-osint`
 - `/api/aircraft-profile`

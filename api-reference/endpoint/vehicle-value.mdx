@@ -1,0 +1,210 @@
+---
+title: 'Vehicle Value'
+api: 'GET https://www.osintcat.net/api/vehicle/value'
+description: 'Market value, time to sell and cost of ownership for a make, model and year'
+---
+
+Estimates what a vehicle is worth, how long it takes to sell and what it costs to own. Which of the three you get depends on the country.
+
+## Parameters
+
+<ParamField query="make" type="string" required>
+  Make, for example `Skoda`.
+</ParamField>
+
+<ParamField query="model" type="string" required>
+  Model, for example `Octavia`.
+</ParamField>
+
+<ParamField query="year" type="number" required>
+  Model year, 1900 to 2100.
+</ParamField>
+
+<ParamField query="country" type="string" required>
+  Market to value it in: `AT`, `BE`, `BG`, `CH`, `CZ`, `DE`, `ES`, `FR`, `HR`, `HU`, `IE`, `IT`, `LT`, `NL`, `NO`, `PL`, `PT`, `RO`, `RS`, `SE`, `SI`, `SK`, `UK` or `US`.
+</ParamField>
+
+<ParamField query="mileage" type="number">
+  Mileage; makes the value more exact.
+</ParamField>
+
+<ParamField query="kw" type="number">
+  Engine power in kW.
+</ParamField>
+
+<ParamField query="fuel" type="string">
+  `petrol`, `diesel`, `electric`, `hybrid`, `lpg`, `cng` or `hydrogen`.
+</ParamField>
+
+## Headers
+
+<ParamField header="X-API-KEY" type="string" required>
+  Your API key.
+</ParamField>
+
+## Usage
+
+Counts as one lookup against your plan's daily allowance (Max: unlimited). When the allowance is used up, the lookup can continue at a per-lookup price charged to your balance (the module's page in the dashboard shows the price). The price applies even when the lookup finds nothing; a lookup that fails because of an error on our side is not charged.
+
+## Example request
+
+<RequestExample>
+```bash cURL
+curl "https://www.osintcat.net/api/vehicle/value?make=Skoda&model=Octavia&year=2019&country=CZ&mileage=95000" \
+     -H "X-API-KEY: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+url = "https://www.osintcat.net/api/vehicle/value"
+params = {"make": "Skoda", "model": "Octavia", "year": 2019, "country": "CZ", "mileage": 95000}
+headers = {"X-API-KEY": "YOUR_API_KEY"}
+
+response = requests.get(url, params=params, headers=headers, timeout=60)
+print(response.status_code, response.json())
+```
+
+```javascript JS & TS
+const response = await fetch("https://www.osintcat.net/api/vehicle/value?make=Skoda&model=Octavia&year=2019&country=CZ&mileage=95000", {
+  headers: { "X-API-KEY": "YOUR_API_KEY" },
+});
+console.log(response.status, await response.json());
+```
+
+```php PHP
+<?php
+$curl = curl_init("https://www.osintcat.net/api/vehicle/value?make=Skoda&model=Octavia&year=2019&country=CZ&mileage=95000");
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ["X-API-KEY: YOUR_API_KEY"],
+]);
+$response = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+curl_close($curl);
+echo $status . " " . $response;
+```
+
+```go Go
+package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    req, _ := http.NewRequest("GET", "https://www.osintcat.net/api/vehicle/value?make=Skoda&model=Octavia&year=2019&country=CZ&mileage=95000", nil)
+    req.Header.Set("X-API-KEY", "YOUR_API_KEY")
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+</RequestExample>
+
+## Response
+
+`time_to_sell` is available for `AT`, `BE`, `CZ`, `DE`, `ES`, `FR`, `IT`, `NL`, `NO`, `PL`, `SK`, `UK` and `US`; `ownership` for `CZ`, `PL`, `SK` and `US`. For another country the field is left out. `null` means that nothing is known, or that the part is named in `unavailable`.
+
+<ResponseField name="query" type="object">
+  What was valued, as we read it.
+</ResponseField>
+<ResponseField name="found" type="boolean">
+  Whether at least one part has a result.
+</ResponseField>
+<ResponseField name="valuation" type="object | null">
+  Market value: `valuationPrice` in `currency`.
+</ResponseField>
+<ResponseField name="time_to_sell" type="object | null">
+  Days on the market: `medianDaysToSell`, and the usual range from `p25Days` to `p75Days`.
+</ResponseField>
+<ResponseField name="ownership" type="object | null">
+  Cost of ownership.
+  <Expandable title="properties">
+    <ResponseField name="assumptions" type="object">
+      What the estimate assumes: `currency` and `years`.
+    </ResponseField>
+    <ResponseField name="totals" type="object">
+      `total`, `perYear`, `perMonth` and `perKm`.
+    </ResponseField>
+    <ResponseField name="breakdown" type="object">
+      `depreciation`, `fuel`, `insurance`, `maintenance` and `taxesAndFees`, each with its `total`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="unavailable" type="array">
+  Parts that did not answer this time.
+</ResponseField>
+
+<ResponseExample>
+```json 200
+{
+  "query": {
+    "make": "Skoda",
+    "model": "Octavia",
+    "year": 2019,
+    "country": "CZ",
+    "mileage": 95000,
+    "kw": null,
+    "fuel": null
+  },
+  "unavailable": [],
+  "found": true,
+  "valuation": {
+    "valuationPrice": 342000,
+    "currency": "CZK"
+  },
+  "time_to_sell": {
+    "medianDaysToSell": 34,
+    "p25Days": 16,
+    "p75Days": 61
+  },
+  "ownership": {
+    "assumptions": {
+      "currency": "CZK",
+      "years": 5
+    },
+    "totals": {
+      "total": 512000,
+      "perYear": 102400,
+      "perMonth": 8533,
+      "perKm": 6.83
+    },
+    "breakdown": {
+      "depreciation": {
+        "total": 171000
+      },
+      "fuel": {
+        "total": 188000
+      },
+      "insurance": {
+        "total": 61000
+      },
+      "maintenance": {
+        "total": 79000
+      },
+      "taxesAndFees": {
+        "total": 13000
+      }
+    }
+  }
+}
+```
+</ResponseExample>
+
+Objects can carry more fields than the ones listed here.
+
+## Errors
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `INVALID_INPUT` | `make`, `model`, `year` or a supported `country` is missing. |
+| 424 | `The lookup service is unavailable right now. Try again in a moment.` | No part answered. Not charged. |
+
+See [Errors](/api-reference/introduction#errors) for the responses every endpoint can return.

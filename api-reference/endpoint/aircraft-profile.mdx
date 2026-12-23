@@ -1,0 +1,165 @@
+---
+title: 'Aircraft Profile'
+api: 'GET https://www.osintcat.net/api/aircraft-profile'
+description: 'An aircraft by its tail number: type, owner and registration'
+---
+
+Looks up an aircraft by its tail (registration) number and returns its type, manufacturer, registered owner and registration.
+
+## Parameters
+
+<ParamField query="query" type="string" required>
+  The tail number, for example `N26902`.
+</ParamField>
+
+## Headers
+
+<ParamField header="X-API-KEY" type="string" required>
+  Your API key.
+</ParamField>
+
+## Usage
+
+Counts as one lookup against your plan's daily allowance (Max: unlimited). When the allowance is used up, requests are refused with `429 LIMIT_REACHED` until it resets at 00:00 UTC. A lookup that finds nothing is free.
+
+## Example request
+
+<RequestExample>
+```bash cURL
+curl "https://www.osintcat.net/api/aircraft-profile?query=N26902" \
+     -H "X-API-KEY: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+url = "https://www.osintcat.net/api/aircraft-profile"
+params = {"query": "N26902"}
+headers = {"X-API-KEY": "YOUR_API_KEY"}
+
+response = requests.get(url, params=params, headers=headers, timeout=60)
+print(response.status_code, response.json())
+```
+
+```javascript JS & TS
+const response = await fetch("https://www.osintcat.net/api/aircraft-profile?query=N26902", {
+  headers: { "X-API-KEY": "YOUR_API_KEY" },
+});
+console.log(response.status, await response.json());
+```
+
+```php PHP
+<?php
+$curl = curl_init("https://www.osintcat.net/api/aircraft-profile?query=N26902");
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ["X-API-KEY: YOUR_API_KEY"],
+]);
+$response = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+curl_close($curl);
+echo $status . " " . $response;
+```
+
+```go Go
+package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    req, _ := http.NewRequest("GET", "https://www.osintcat.net/api/aircraft-profile?query=N26902", nil)
+    req.Header.Set("X-API-KEY", "YOUR_API_KEY")
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+</RequestExample>
+
+## Response
+
+The result comes as a list of blocks to show in order, so new details never break your code. A `kv` block has `rows`, each with a `label` and a `value`, and sometimes a `url`. The example shows invented values.
+
+<ResponseField name="api" type="string">
+  Always `OsintCat`.
+</ResponseField>
+<ResponseField name="endpoint" type="string">
+  Always `aircraft-profile`.
+</ResponseField>
+<ResponseField name="query" type="string">
+  The tail number you sent.
+</ResponseField>
+<ResponseField name="found" type="boolean">
+  Whether the aircraft is known.
+</ResponseField>
+<ResponseField name="blocks" type="array">
+  What is known about it; empty when `found` is `false`.
+</ResponseField>
+<ResponseField name="blocks_schema" type="string">
+  Version of the block format.
+</ResponseField>
+<ResponseField name="_meta" type="object">
+  `plan`, `lookups_left` and `billed_to`.
+</ResponseField>
+
+<ResponseExample>
+```json 200
+{
+  "api": "OsintCat",
+  "endpoint": "aircraft-profile",
+  "query": "N26902",
+  "found": true,
+  "blocks": [
+    {
+      "type": "kv",
+      "rows": [
+        {
+          "label": "Reg",
+          "value": "N26902"
+        },
+        {
+          "label": "Type",
+          "value": "Example 100"
+        },
+        {
+          "label": "Manufacturer",
+          "value": "Example Aerospace"
+        },
+        {
+          "label": "Owner",
+          "value": "Example Air LLC"
+        },
+        {
+          "label": "Country",
+          "value": "United States"
+        }
+      ]
+    }
+  ],
+  "blocks_schema": "rk1",
+  "_meta": {
+    "plan": "investigator",
+    "lookups_left": 741,
+    "billed_to": "personal"
+  }
+}
+```
+</ResponseExample>
+
+## Errors
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `query parameter is required` | No `query` given. |
+| 400 | `INVALID_INPUT` | Not a tail number. |
+| 424 | `UNAVAILABLE` | The lookup did not answer. Not charged. |
+
+See [Errors](/api-reference/introduction#errors) for the responses every endpoint can return.

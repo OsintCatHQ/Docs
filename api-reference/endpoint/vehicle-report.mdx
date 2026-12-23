@@ -1,0 +1,254 @@
+---
+title: 'Vehicle Report'
+api: 'GET https://www.osintcat.net/api/vehicle/report'
+description: 'One report for a vehicle, from its VIN or license plate'
+---
+
+Gathers what is known about one vehicle: specifications, photos, mileage records, a stolen check, recalls and, where it exists, the inspection. Send a `vin`, or a `plate` with its `country`.
+
+## Parameters
+
+<ParamField query="vin" type="string">
+  The 17-character VIN (letters and digits without I, O and Q).
+</ParamField>
+
+<ParamField query="plate" type="string">
+  The license plate, used when no `vin` is given.
+</ParamField>
+
+<ParamField query="country" type="string">
+  Country of the plate: `PL`, `NO`, `SK`, `SE`, `CZ` or `US`. Required with `plate`. With a `vin`, `SK` or `CZ` adds the inspection.
+</ParamField>
+
+<ParamField query="state" type="string">
+  Two-letter state of a US plate, for example `CA`. Required with `country=US`.
+</ParamField>
+
+## Headers
+
+<ParamField header="X-API-KEY" type="string" required>
+  Your API key.
+</ParamField>
+
+## Usage
+
+Counts as one lookup against your plan's daily allowance (Max: unlimited). When the allowance is used up, the lookup can continue at a per-lookup price charged to your balance (the module's page in the dashboard shows the price). The price applies even when the lookup finds nothing; a lookup that fails because of an error on our side is not charged.
+
+## Example request
+
+<RequestExample>
+```bash cURL
+curl "https://www.osintcat.net/api/vehicle/report?vin=1HGCM82633A004352" \
+     -H "X-API-KEY: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+url = "https://www.osintcat.net/api/vehicle/report"
+params = {"vin": "1HGCM82633A004352"}
+headers = {"X-API-KEY": "YOUR_API_KEY"}
+
+response = requests.get(url, params=params, headers=headers, timeout=60)
+print(response.status_code, response.json())
+```
+
+```javascript JS & TS
+const response = await fetch("https://www.osintcat.net/api/vehicle/report?vin=1HGCM82633A004352", {
+  headers: { "X-API-KEY": "YOUR_API_KEY" },
+});
+console.log(response.status, await response.json());
+```
+
+```php PHP
+<?php
+$curl = curl_init("https://www.osintcat.net/api/vehicle/report?vin=1HGCM82633A004352");
+curl_setopt_array($curl, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ["X-API-KEY: YOUR_API_KEY"],
+]);
+$response = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+curl_close($curl);
+echo $status . " " . $response;
+```
+
+```go Go
+package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    req, _ := http.NewRequest("GET", "https://www.osintcat.net/api/vehicle/report?vin=1HGCM82633A004352", nil)
+    req.Header.Set("X-API-KEY", "YOUR_API_KEY")
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+</RequestExample>
+
+## Response
+
+Every part is asked on its own. A part that has nothing is `null` or empty; a part that did not answer is named in `unavailable`, so you can tell the two apart.
+
+<ResponseField name="vin" type="string">
+  The VIN of the report.
+</ResponseField>
+<ResponseField name="plate" type="string | null">
+  The plate, when the search started from one.
+</ResponseField>
+<ResponseField name="plate_country" type="string | null">
+  Country of the plate.
+</ResponseField>
+<ResponseField name="identified_by" type="string">
+  `vin` or `plate`.
+</ResponseField>
+<ResponseField name="found" type="boolean">
+  Whether anything is known about the vehicle.
+</ResponseField>
+<ResponseField name="specs" type="object | null">
+  Specifications.
+  <Expandable title="properties">
+    <ResponseField name="make" type="string">
+      Make.
+    </ResponseField>
+    <ResponseField name="model" type="string">
+      Model.
+    </ResponseField>
+    <ResponseField name="bodyStyle" type="string">
+      Body.
+    </ResponseField>
+    <ResponseField name="fuel" type="string">
+      Fuel.
+    </ResponseField>
+    <ResponseField name="transmission" type="string">
+      Transmission.
+    </ResponseField>
+    <ResponseField name="drivetrain" type="string">
+      Drivetrain.
+    </ResponseField>
+    <ResponseField name="enginePower" type="number">
+      Power, in `enginePowerUnit`.
+    </ResponseField>
+    <ResponseField name="enginePowerUnit" type="string">
+      Unit of the power.
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      Colour.
+    </ResponseField>
+    <ResponseField name="registrationDate" type="string">
+      First registration (ISO 8601).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="manufacturer" type="object | null">
+  Name and country of the manufacturer.
+</ResponseField>
+<ResponseField name="features" type="array">
+  Equipment, each with `name` and `category`.
+</ResponseField>
+<ResponseField name="photos" type="array">
+  Ids of the photos. They open on the vehicle's page in the dashboard; the API does not serve the pictures.
+</ResponseField>
+<ResponseField name="mileage" type="array">
+  Mileage records, each with `date` and `mileage`.
+</ResponseField>
+<ResponseField name="stolen" type="object | null">
+  Result of the stolen check: `stolen`, and `countries` with one entry per register asked.
+</ResponseField>
+<ResponseField name="inspection" type="object | null">
+  Inspection dates (Slovakia and Czechia).
+</ResponseField>
+<ResponseField name="recalls" type="array">
+  Recalls for the make, model and year, each with `component`, `summary`, `consequence`, `remedy`, `reported` and `campaign`.
+</ResponseField>
+<ResponseField name="warnings" type="array">
+  What needs a look. `kind` is `stolen`, `mileage_drop`, `inspection_expired`, `recall_do_not_drive` or `recall_park_outside`.
+</ResponseField>
+<ResponseField name="unavailable" type="array">
+  Parts that did not answer this time.
+</ResponseField>
+<ResponseField name="checked" type="array">
+  Parts that answered.
+</ResponseField>
+
+<ResponseExample>
+```json 200
+{
+  "vin": "1HGCM82633A004352",
+  "plate": null,
+  "plate_country": null,
+  "found": true,
+  "specs": {
+    "make": "Honda",
+    "model": "Accord",
+    "bodyStyle": "COUPE",
+    "fuel": "PETROL",
+    "transmission": "AUTOMATIC",
+    "drivetrain": "FWD",
+    "enginePower": 118,
+    "enginePowerUnit": "KW",
+    "color": "SILVER",
+    "registrationDate": "2003-04-14T00:00:00Z"
+  },
+  "manufacturer": {
+    "name": "Honda",
+    "country": "United States"
+  },
+  "features": [
+    {
+      "name": "CRUISE_CONTROL",
+      "category": "COMFORT"
+    }
+  ],
+  "photos": [],
+  "mileage": [
+    {
+      "date": "2019-05-02",
+      "mileage": 148200
+    },
+    {
+      "date": "2022-06-11",
+      "mileage": 171900
+    }
+  ],
+  "stolen": {
+    "stolen": false,
+    "countries": {
+      "sk": false,
+      "cz": false
+    }
+  },
+  "inspection": null,
+  "recalls": [],
+  "warnings": [],
+  "unavailable": [],
+  "checked": [
+    "specs",
+    "photos",
+    "mileage",
+    "stolen"
+  ],
+  "identified_by": "vin"
+}
+```
+</ResponseExample>
+
+## Errors
+
+| Status | Error | When |
+| --- | --- | --- |
+| 200 | `{"found": false}` | The plate is not known. |
+| 400 | `INVALID_INPUT` | No valid `vin` and no `plate` (not counted), a plate from another country, or a US plate without its `state`. `message` says which. |
+| 424 | `The lookup service is unavailable right now. Try again in a moment.` | No part answered. Not charged. |
+
+See [Errors](/api-reference/introduction#errors) for the responses every endpoint can return.
